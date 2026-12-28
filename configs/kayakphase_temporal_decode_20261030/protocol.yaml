@@ -1,0 +1,47 @@
+experiment: kayakphase_temporal_decode_source
+run_id: 20261030_kayakphase_temporal_decode_source_seed42
+seed: 42
+source_run_id: 20261030_kayakphase_full_improve_source_original_seed42
+source_people: [乙, 丙, 丁]
+source_slugs: [chen, hu, li]
+outer_person: 甲
+outer_access: prohibited_in_source_runner
+history: Earlier experiments evaluated Liu. This new fixed grid is selected only using source validation; Liu arrays are not accessed by this runner.
+model_training: none
+model_parameters_changed: false
+model_forward: none
+deployment_mode: offline_noncausal; symmetric smoothing and sequence Viterbi use future samples
+device: cpu
+device_reason: Small four-state decoding of already saved probabilities; no neural training or bulk model inference.
+precision: float64_decoder_float32_original_probability
+determinism: deterministic_numpy_single_thread
+max_source_compute_seconds: 300
+training_statistics: unique raw sample IDs covered by original source training stride200 windows; only the other two people for each fold
+training_labels: full100percent_source_labels
+unlabeled_data: none
+july_data: none
+excluded_people: [戊, 己]
+class_order: [entry_catch, pull_drive, exit_release, recovery]
+sampling_hz: 100
+continuity: timestamp difference 10ms within absolute1e-3 and consecutive raw sample index and same session; never split decoding using labels
+mean_edges: truncated symmetric window normalized by available number of samples
+transition_smoothing: 1.0
+prior_smoothing: 1.0
+viterbi_objective: sum(log(max(probability,1e-12))) + weight*sum(log(transition)) + weight*log(initial_prior)
+logprior_objective: softmax(log(max(probability,1e-12)) + weight*log(training_prior))
+selection: equal-weight mean pointwise macroF1 of three source people
+tie_break: declared candidate order with identity first
+improvement_required: 0.000001
+adaptive_grid_extension: prohibited
+future_outer_evaluation: requires source improvement and separate root authorization; one fixed candidate on all three original model seeds
+candidates:
+  - {id: identity, kind: identity}
+  - {id: mean3, kind: mean, width: 3}
+  - {id: mean5, kind: mean, width: 5}
+  - {id: mean9, kind: mean, width: 9}
+  - {id: mean15, kind: mean, width: 15}
+  - {id: viterbi01, kind: viterbi, weight: 0.1}
+  - {id: viterbi03, kind: viterbi, weight: 0.3}
+  - {id: viterbi10, kind: viterbi, weight: 1.0}
+  - {id: logprior01, kind: logprior, weight: 0.1}
+  - {id: logprior03, kind: logprior, weight: 0.3}

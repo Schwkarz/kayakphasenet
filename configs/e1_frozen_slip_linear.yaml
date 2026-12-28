@@ -1,0 +1,19 @@
+experiment_id: e1_frozen_slip_linear
+status: implemented
+seed: 42
+data:
+  manifest: data/manifests/kayak_phase_v1/frozen_manifest.json
+  sample_rate: 100
+  window_seconds: 4.0
+  train_stride_seconds: 2.0
+  eval_stride_seconds: 4.0
+  min_valid_fraction: 0.95
+model:
+  slip_root: /mnt/kayak-lab/SLIP/SLIP
+  checkpoint: /mnt/kayak-lab/SLIP/SLIP/ckpt/SLIP_gemma270.pth
+  patch_size: 8
+training:
+  encoder_batch_size: 16
+  c_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+  max_iter: 2000
+  device: cuda

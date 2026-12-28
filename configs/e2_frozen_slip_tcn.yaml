@@ -1,0 +1,5 @@
+experiment_id: e2_frozen_slip_tcn
+status: planned
+depends_on: e1_frozen_slip_linear
+protocol: strict_loso
+core_change: temporal_tcn_over_frozen_slip_tokens

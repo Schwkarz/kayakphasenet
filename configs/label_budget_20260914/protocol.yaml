@@ -1,0 +1,56 @@
+protocol_version: label-budget-v1-20260914
+status: frozen_before_results
+purpose: Compare training/development annotation budgets for E0, E2, and paired-seed random-frozen A-PRETRAIN.
+cohort: [甲, 乙, 丙, 丁]
+excluded: [戊, 己]
+fractions: [0.25, 0.50, 1.00]
+seeds: [42, 43, 44]
+models: [E0, E2, APRETRAIN]
+outer_split: four-person LOSO; outer test always full labeled support
+inner_split: three training people, each used once as inner validation
+visible_label_selection:
+  unit: per-person valid supervised samples
+  rule: centered contiguous block by source sample index; independent of phase values
+  nesting: 25 percent is a subset of 50 percent, which is a subset of 100 percent
+  timing: hide labels before applying the existing 400-sample window gate
+  min_visible_fraction_per_window: 0.95
+  inner_validation_fraction: same as the training fraction
+optimization_budget:
+  rule: each reference epoch exposes the same number of windows as the corresponding 100-percent fit
+  sampling: repeat random permutations of the visible unique windows and truncate to the 100-percent exposure count
+  scheduler: one cosine step per reference epoch
+  max_reference_epochs: {E0: 80, E2: 60, APRETRAIN: 60}
+  patience_reference_epochs: {E0: 12, E2: 10, APRETRAIN: 10}
+  note: compute/exposure matched; unique information is not matched by definition
+data:
+  dataset: kayak_phase_v2_four_20260912
+  window_samples: 400
+  train_stride: 200
+  eval_stride: 400
+  sample_rate_hz: 100
+  augmentation: false
+  july_used: false
+  e0_normalization: full input signals of allowed training people, label-free and test-person excluded
+models_and_training:
+  E0: RawImuTCN
+  E2: deterministic frozen SLIP p8 plus FrozenTokenTCN
+  APRETRAIN: paired-seed random-initialized frozen SLIP architecture plus identical FrozenTokenTCN
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 16
+  gradient_clip: 5
+  loss: training-visible-class-balanced cross entropy
+  precision: GPU FP32; TF32 disabled
+selection:
+  metric: inner validation pointwise Macro-F1 on fraction-visible support
+  refit_epoch: rounded median of the three inner best reference epochs
+reporting:
+  primary: subject-equal Macro-F1 by fraction and model
+  secondary: Micro-F1/Accuracy, balanced accuracy, per-class F1, Segmental F1, Edit, Boundary-F1
+  uncertainty: mean and sample SD over three model seeds; subject-level paired effects also retained
+  limitation: one deterministic centered block per person; model seeds do not measure block-selection uncertainty
+july_extension:
+  status: separate future semi-supervised experiment
+  reason: mixing July into the primary curve would confound label fraction with additional unlabeled data
+  isolation: all dates of outer-test and inner-validation people must be excluded from fitting and statistics

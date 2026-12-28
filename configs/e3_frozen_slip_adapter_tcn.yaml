@@ -1,0 +1,6 @@
+experiment_id: e3_frozen_slip_adapter_tcn
+status: planned
+depends_on: e2_frozen_slip_tcn
+protocol: strict_loso
+core_change: shared_output_adapter_rank32
+adapter_rank: 32

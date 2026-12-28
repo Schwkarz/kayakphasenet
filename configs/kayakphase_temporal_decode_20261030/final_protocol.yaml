@@ -1,0 +1,34 @@
+experiment: kayakphase_temporal_decode_fixed_logprior03_final
+run_prefix: 20261030_kayakphase_temporal_decode_logprior03_seed
+confirmation_seeds: [42, 43, 44]
+source_run_id: 20261030_kayakphase_temporal_decode_source_seed42
+source_selection: experiments/kayakphase_temporal_decode/20261030_source_only/selection.json
+source_selection_sha256: 1483cc4338b25d4dbbf5ede89fd071abab1e2ea7ceef62a186e577fdc9d06be5
+source_freeze_sha256: 66bd8dafea9c107197a3fb3ad69cd16d0e996566c6741806c4fec0703b408ccd
+candidate: {id: logprior03, kind: logprior, weight: 0.3}
+formula: p_new=softmax(log(max(p_original,1e-12))+0.3*log(source_prior))
+prior_formula: (source_class_count+1)/(total_valid_source_samples+4)
+prior_people: [乙, 丙, 丁]
+prior_support: unique raw sample IDs covered by each person's original stride200 training windows; full source labels; no test labels
+input_run_prefix: 20261030_kayakphase_full_detail_matched_original_original_seed
+input_checkpoint: checkpoints/last.pt
+input_prediction: predictions/test_predictions.npz
+outer_person: 甲
+history: Liu was evaluated in earlier experiments. This is a fixed source-selected re-evaluation of an already seen outer person, not a new blind test.
+freeze: source audit passed; final code/config/all-source-prior/all3 checkpoint and prediction SHA frozen before opening any current final input arrays
+source_audit_required: passed
+model_training: none
+model_forward: none
+new_trainable_parameters: 0
+epoch: 0
+global_step: 0
+optimizer: not_applicable_no_training
+device: cpu
+precision: float64_probability_correction; preserve original float32 probability
+determinism: deterministic_numpy_single_thread
+deployment_mode: pointwise_prior_correction_no_future_samples_required
+unlabeled_data: none
+july_data: none
+excluded_people: [戊, 己]
+candidate_comparisons_on_outer: only_selected_logprior03_vs_unchanged_original
+metric_policy: all3seeds_pointwise_and_temporal_metrics; retain_all_results; no_further_tuning

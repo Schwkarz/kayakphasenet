@@ -1,0 +1,32 @@
+scope: P0-P1 validation only
+dataset: kayak_phase_v2_four_20260912
+manifest_sha256: c18ec159be7cb6312d1008abd4b8fa5e071bf0e1a5812f9bcfefa7c47dfb8e49
+cache_manifest_sha256: b037afde58d5bcb24bdf5550a0099ad4018009c130080b1d22de4bd96ec4b359
+train: [乙, 丙]
+validation: 丁
+allowed: {乙: p02, 丙: p03, 丁: p04}
+aliases: {选手乙: 乙, 选手丙: 丙, 选手丁: 丁, 选手甲: 甲}
+seed: 42
+fraction: 1.0
+input: [ax, ay, az, gx, gy, gz]
+window: {hz: 100, samples: 400, stride: [200, 400], min_valid: 0.95, ignore: -100}
+units: m/s^2 including gravity, rad/s
+branches: {B1: cached SLIP p8, L0: raw20, L1: frozen UCI transformer, L2: frozen random transformer seed 42}
+preprocess: "L only: acceleration /9.8 once, gyro unchanged, resample_poly 1/5 symmetric 101 tap Kaiser beta=5 reflect, delay compensated, t0=0, linear to 35:80:3955ms clamp"
+limu: {commit: decffee7ecb4e2e5d7244b1a759cb80b752dc6c2, license: MIT, config: base_v1, sha256: a966f8d5e737f1d203ca7c470e76da6a22b95d01f1d861c6217a1edd44185798, source: 'https://codeload.github.com/dapowan/LIMU-BERT-Public/zip/decffee7ecb4e2e5d7244b1a759cb80b752dc6c2', path: saved/pretrain_base_uci_20_120/uci.pt}
+slip: {source: LeoChen085/SLIP, file: SLIP_gemma270.pth, sha256: b084583124654bb6e9d8d8514740e6698af8fc0318b0182ca706f6dcfcfa690f}
+head: LayerNorm projection256 residual TCN 1/2/4/8 dropout0.2 fixed E2 upsample
+precision: GPU FP32 deterministic AMP off TF32 off
+optimizer: AdamW
+lr: 0.001
+weight_decay: 0.0001
+batch: 16
+clip: 5
+epochs: 60
+patience: 10
+schedule: cosine T_max=60
+loss: inverse frequency on valid training window points
+augmentation: false
+selection: fixed four-class validation macro F1 improvement > 1e-6
+secondary: project-v2 and separate MS-TCN F1, edit, same-transition nearest boundary, illegal rate
+decision: require paired scoring indices, stable frozen states, restore, no leakage and audit before considering P2

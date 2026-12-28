@@ -1,0 +1,73 @@
+protocol_version: sklearn-handcrafted-four-nested-loso-v1-20260916
+status: frozen_before_results
+paper_role: external baselines B1 and B2
+scope:
+  cohort: [甲, 乙, 丙, 丁]
+  excluded: [戊, 己]
+  july_used: false
+  label_fraction: 1.0
+  outer_split: four-person LOSO
+  inner_split: three remaining people, each used once as validation
+  outer_test_policy: full labeled support; accessed only after inner model selection
+data:
+  dataset: kayak_phase_v2_four_20260912
+  input: raw six-axis IMU plus derived acceleration and gyroscope magnitudes
+  sample_rate_hz: 100
+  window_samples: 400
+  train_stride: 200
+  evaluation_stride: 400
+  min_valid_fraction: 0.95
+  augmentation: false
+features:
+  cache_version: handcrafted-features-four-v2-20260916
+  dimension: 152
+  signals: [ax, ay, az, gx, gy, gz, acceleration_magnitude, gyroscope_magnitude]
+  local_window_samples: [21, 51, 101]
+  local_statistics: [mean, standard_deviation, rms, peak_to_peak, linear_slope_per_second, mean_absolute_first_difference]
+  center_values: true
+  boundary_padding: nearest value within the same four-second input window
+  order: signal major, then local-window order, then statistic order; eight center values last
+  leakage_policy: no samples outside the current four-second window; no labels used to construct features
+selection:
+  metric: mean pointwise Macro-F1 across the three inner validation people
+  tie_policy: earlier candidate in the frozen ordered list
+svm:
+  implementation: sklearn.svm.SVC with RBF kernel and uncalibrated OVR decision scores
+  deterministic_seed_record: 42
+  repeat_policy: one deterministic four-outer-fold matrix; do not count repeated inert seeds
+  standardization: StandardScaler fitted on allowed training people only
+  class_weight: inverse-frequency balanced weights computed on allowed training points only
+  cache_size_mib: 2048
+  candidates_in_order:
+    - {C: 0.1, gamma_multiplier_over_dimension: 0.1}
+    - {C: 0.1, gamma_multiplier_over_dimension: 1.0}
+    - {C: 1.0, gamma_multiplier_over_dimension: 0.1}
+    - {C: 1.0, gamma_multiplier_over_dimension: 1.0}
+    - {C: 10.0, gamma_multiplier_over_dimension: 0.1}
+    - {C: 10.0, gamma_multiplier_over_dimension: 1.0}
+  preflight_stop_condition: hardest full inner fit must complete within 600 seconds without memory failure; otherwise stop before formal SVM runs
+rf:
+  implementation: sklearn.ensemble.RandomForestClassifier
+  seeds: [42, 43, 44]
+  trees: 300
+  max_features: sqrt
+  bootstrap: true
+  class_weight: inverse-frequency balanced weights computed on allowed training points only
+  candidates_in_order:
+    - {max_depth: 8, min_samples_leaf: 5}
+    - {max_depth: 8, min_samples_leaf: 1}
+    - {max_depth: 16, min_samples_leaf: 5}
+    - {max_depth: 16, min_samples_leaf: 1}
+    - {max_depth: null, min_samples_leaf: 5}
+    - {max_depth: null, min_samples_leaf: 1}
+resources:
+  device: CPU exception explicitly authorized by user on 2026-09-16
+  formal_concurrency: at most four outer processes
+  rf_threads_per_fit: 4
+  blas_threads_per_process: 1
+reporting:
+  primary: subject-equal Macro-F1; RF mean and sample SD across three seeds; deterministic SVM reported once without fake seed SD
+  secondary: subject-equal Accuracy, F1@25, F1@50, Edit, Boundary-F1, per-class F1
+  svm_scores: decision scores are uncalibrated and must not be called probabilities
+  required_artifacts: configs, environment, source snapshots, search metrics, best-validation and final fitted estimators, per-point predictions/scores, handcrafted test features, raw figure data, independent audit
+  limitations: feature and model comparison, not architecture- or capacity-matched to E0, E2, or B3

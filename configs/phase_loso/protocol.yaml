@@ -1,0 +1,26 @@
+status: frozen before outer scores
+dataset: kayak_phase_v2_four_20260912
+manifest_sha256: c18ec159be7cb6312d1008abd4b8fa5e071bf0e1a5812f9bcfefa7c47dfb8e49
+subjects: [甲, 乙, 丙, 丁]
+excluded: [戊, 己]
+methods: {S4: SLIP block 4, S8: SLIP block 8, S12: SLIP last block, L3: LIMU-BERT first iteration}
+seeds: [42, 43, 44]
+primary: four-class point Macro-F1, mean over four athletes within each seed, then mean and sample standard deviation over three seeds
+primary_contrast: S4 minus S12
+secondary: S8 boundary F1 at 200 ms, segment F1 at IoU 25, all other contrasts descriptive
+selection: each non-test person validates once, train the other two. Median of three best epochs, earliest improvement over 1e-6. Retrain from scratch on three for the median, keep T_max 60. Test last.pt once.
+development: Li validation selected these layers, exploratory cohort, not an independent external test
+inputs: August 13 only, six axes, 100 Hz, 400 samples, training stride 200, scoring stride 400, minimum 380 valid, ignore -100
+feature_cache: fixed pretrained transforms per window only, independent per subject and stride. No fitted population statistics. Open held-out evaluation only after checkpoint lock.
+fraction: 1.0
+augmentation: false
+precision: deterministic GPU FP32, no AMP, no TF32
+optimizer: AdamW
+lr: 0.001
+weight_decay: 0.0001
+batch: 16
+clip: 5
+epochs: 60
+patience: 10
+loss: class-balanced weighted CE by visible window point count from training people alone
+head: FrozenTokenTCN, train all head parameters, reset all RNG streams per fit

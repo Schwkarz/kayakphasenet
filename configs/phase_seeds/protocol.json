@@ -1,0 +1,48 @@
+{
+  "references": {
+    "S4": {
+      "run": "runs/20261218_190825_393367_slipdepth_S4_trainp02hu_valp04_seed42",
+      "hashes": {
+        "artifacts/inputs.json": "2c47a0e28c50d44661f62322804629713da2000caf1c3f987574a87680d142fb",
+        "config.yaml": "4d13e49ac6d917f9793c08af25d15d4736c99a182f3824810655e2725a926592",
+        "artifacts/audit.json": "4dcbe19041ac53a64cdd68ce42fb31b2fd76aec5a962d7a5908773ee298bd946",
+        "metrics.json": "790440212abac869e68993d24d812c95ff0a99676cf7b8461e6e1ada2ab91194"
+      }
+    },
+    "S8": {
+      "run": "runs/20261218_190926_237216_slipdepth_S8_trainp02hu_valp04_seed42",
+      "hashes": {
+        "artifacts/inputs.json": "c29ed17e7cb243f4aab9ef9aeac51be8d8b7ee9759bcb382d737e3248aa718d9",
+        "config.yaml": "a361e87333e4add6c1afa60d568ca68045c0b9b2bb2f39712813fd8ec15359f6",
+        "artifacts/audit.json": "664dbd1ce15c1b1ef637e3661af186029f165d98f621765d98e1ce7dea3bb5c1",
+        "metrics.json": "182c32d905cb8498bb4e471e1976e0c1d318ca3a60026ad4f474b72d1ef25763"
+      }
+    },
+    "S12": {
+      "run": "runs/20261218_190527_201197_slipdepth_S12_trainp02hu_valp04_seed42",
+      "hashes": {
+        "artifacts/inputs.json": "41986db3d937760268d207efea288200c637d57d1acddab0e072e62c42f0216c",
+        "config.yaml": "0131c37c5425ba3fab7e291d54986656eb134a97582b999210bc8850c7ae3a17",
+        "artifacts/audit.json": "664dbd1ce15c1b1ef637e3661af186029f165d98f621765d98e1ce7dea3bb5c1",
+        "metrics.json": "1c2f0f7185b52eeb56cf6c153b12e268f41079a53c21020c3098cda6d786c912"
+      }
+    },
+    "L3": {
+      "run": "runs/20261218_164314_817745_otherimu_L3_trainp02hu_valp04_seed42",
+      "hashes": {
+        "artifacts/inputs.json": "70ca00a99171b83bacba179379d780bfe3f8c30cb41296d4dc89e46950b1412d",
+        "config.yaml": "57280bbfbbfc4bd913682746bc3cc98128342f7d9d41ff62cc4f1bd685cb990c",
+        "artifacts/audit.json": "664dbd1ce15c1b1ef637e3661af186029f165d98f621765d98e1ce7dea3bb5c1",
+        "metrics.json": "1a93fc2cd6edfc89dc4fd73bea410dec8cff97cfad8add6ff2d213faa6fbc70f"
+      }
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "primary": "fixed four-class point macro F1",
+  "summary": "mean and sample SD over all seeds",
+  "scope": "validation only, Chen Hu train and Li validation, frozen inputs from matched 42 runs"
+}

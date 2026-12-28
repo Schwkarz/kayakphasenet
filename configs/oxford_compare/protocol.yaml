@@ -1,0 +1,43 @@
+status: frozen before outer scores
+dataset: kayak_phase_v2_four_20260912
+manifest_sha256: c18ec159be7cb6312d1008abd4b8fa5e071bf0e1a5812f9bcfefa7c47dfb8e49
+subjects: [甲, 乙, 丙, 丁]
+excluded: [戊, 己]
+methods:
+  H0: acceleration at 30 Hz without encoder
+  H1: Oxford HARNet5 pretrained first stage frozen
+  H2: Oxford HARNet5 randomly initialized first stage frozen
+  L0: six raw axes at 20 Hz without encoder
+  L4: random frozen LIMU-BERT iteration one
+reuse: {'071': [L3, S4, S8, S12], '028': [E0, APRETRAIN, E2]}
+oxford:
+  repo: https://github.com/OxWearables/ssl-wearables/tree/8874704dbd574a1832788b19d010df8cbb6bf4af
+  copyright: Copyright © 2022, University of Oxford
+  license: Academic Use Licence, internal non-commercial academic research
+  checkpoint: model_check_point/mtl_5_best.mdl
+  sha256: 74ffaefbafb467b7253d121ef71fe734ee03bc802ba33c33a6aa1aef7f91de5e
+  tap: feature_extractor.layer1, 83520 frozen parameters, circular padding, 60x64 at 4 seconds
+  preprocess: take ax ay az with gravity /9.81, per window 3/10 FIR 201 taps Kaiser beta 5 reflect, delay compensated
+  centers: raw j/30 s or (2j+0.5)/30 s, linear to 35+80i ms clamped
+limu_input: acceleration /9.8 and gyro rad/s per 071, polyphase 1/5 with 101 taps Kaiser beta 5 reflect, linear from j/20 s
+pilot: H0 H1 H2 only, Chen and Hu train and Li validates, seed 42. No outer selection.
+seeds: [42, 43, 44]
+primary: four-class point Macro-F1, mean over four athletes within each seed, then mean and sample standard deviation over three seeds
+primary_contrast: H1 minus H2 on point Macro-F1, paired seeds
+secondary: H1-H0 and L3-L4 and L3-L0, 028 E2-APRETRAIN, system scores vs E0 and S12, segment F1 at IoU 25 and boundary F1 at 200 ms. Descriptive.
+selection: each non-test person validates once, train the other two. Median of three best epochs, earliest improvement over 1e-6. Retrain from scratch on three for the median, keep T_max 60. Test last.pt once.
+development: prior SLIP and LIMU taps used Li validation, Oxford first stage fixed for time resolution, exploratory cohort, not an independent external test
+inputs: August 13 only, six axes, 100 Hz, 400 samples, training stride 200, scoring stride 400, minimum 380 valid, ignore -100
+feature_cache: fixed pretrained transforms per window only, independent per subject and stride. No fitted population statistics. Open held-out evaluation only after checkpoint lock.
+fraction: 1.0
+augmentation: false
+precision: deterministic GPU FP32, no AMP, no TF32
+optimizer: AdamW
+lr: 0.001
+weight_decay: 0.0001
+batch: 16
+clip: 5
+epochs: 60
+patience: 10
+loss: class-balanced weighted CE by visible window point count from training people alone
+head: FrozenTokenTCN, train all head parameters, reset all RNG streams per fit

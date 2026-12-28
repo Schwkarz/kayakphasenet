@@ -1,0 +1,50 @@
+dataset: kayak_phase_v2_four_20260912
+manifest_sha256: c18ec159be7cb6312d1008abd4b8fa5e071bf0e1a5812f9bcfefa7c47dfb8e49
+cache_manifest_sha256: b037afde58d5bcb24bdf5550a0099ad4018009c130080b1d22de4bd96ec4b359
+train: [乙, 丙]
+validation: 丁
+allowed: {乙: p02, 丙: p03, 丁: p04}
+aliases: {选手乙: 乙, 选手丙: 丙, 选手丁: 丁, 选手甲: 甲}
+seed: 42
+fraction: 1.0
+input: [ax, ay, az, gx, gy, gz]
+window: {hz: 100, samples: 400, stride: [200, 400], min_valid: 0.95, ignore: -100}
+units: m/s^2 including gravity, rad/s
+slip: {source: LeoChen085/SLIP, file: SLIP_gemma270.pth, sha256: b084583124654bb6e9d8d8514740e6698af8fc0318b0182ca706f6dcfcfa690f}
+head: LayerNorm projection256 residual TCN 1/2/4/8 dropout0.2 fixed E2 upsample
+precision: GPU FP32 deterministic AMP off TF32 off
+optimizer: AdamW
+lr: 0.001
+weight_decay: 0.0001
+batch: 16
+clip: 5
+epochs: 60
+patience: 10
+schedule: cosine T_max=60
+loss: inverse frequency on valid training window points
+augmentation: false
+selection: fixed four-class validation macro F1 improvement > 1e-6
+secondary: project-v2 and separate MS-TCN F1, edit, same-transition nearest boundary, illegal rate
+scope: validation-only SLIP depth scan
+branches:
+  S0: frozen SLIP patch embedding
+  S1: frozen SLIP block 1
+  S2: frozen SLIP block 2
+  S3: frozen SLIP block 3
+  S4: frozen SLIP block 4
+  S5: frozen SLIP block 5
+  S6: frozen SLIP block 6
+  S7: frozen SLIP block 7
+  S8: frozen SLIP block 8
+  S9: frozen SLIP block 9
+  S10: frozen SLIP block 10
+  S11: frozen SLIP block 11
+  S12: frozen SLIP block 12
+preprocess: per-window per-axis mean absolute value plus 1e-6, p8, no fitted statistics
+readout: frozen final LayerNorm per token then six-channel mean at each of 50 positions
+base: runs/20261218_161230_597557_otherimu_B1_trainp02hu_valp04_seed42
+model_source: ../SLIP
+feature_batch: 16
+s12_gate: GPU relative L2 below 0.001 vs CPU cache and fixed B1 head class agreement above 99.9%
+sensitivity: training windows only, reverse 50 time positions, compare all 72400 positions
+decision: record all thirteen depths, descriptive validation only, no outer scores

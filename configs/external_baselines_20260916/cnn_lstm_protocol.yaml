@@ -1,0 +1,53 @@
+protocol_version: cnn-lstm-four-nested-loso-v1-20260916
+status: frozen_before_results
+paper_role: external baseline B3; dense adaptation of a classic DeepConvLSTM-style architecture
+scope:
+  cohort: [甲, 乙, 丙, 丁]
+  excluded: [戊, 己]
+  july_used: false
+  label_fraction: 1.0
+  outer_split: four-person LOSO
+  inner_split: three remaining people, each used once as validation
+  outer_test_policy: full labeled support; accessed only after inner model selection
+data:
+  dataset: kayak_phase_v2_four_20260912
+  input: raw six-axis IMU
+  sample_rate_hz: 100
+  window_samples: 400
+  train_stride: 200
+  evaluation_stride: 400
+  min_valid_fraction: 0.95
+  normalization: per-channel mean and standard deviation fitted on allowed training people only
+  augmentation: false
+architecture:
+  input_shape: [batch, 6, 400]
+  convolutions: 4 layers; 64 channels; kernel 5; stride 1; padding 2; ReLU; no pooling
+  recurrent: 2-layer unidirectional LSTM; batch_first; hidden size selected from grid
+  recurrent_dropout: 0.5 between LSTM layers
+  output_dropout: 0.5
+  classifier: linear dense four-class output at every sample
+  hidden_state: reset for every four-second window
+  postprocessing: none
+selection:
+  metric: mean pointwise Macro-F1 across the three inner validation people
+  candidates:
+    hidden_size: [64, 128]
+    learning_rate: [0.0003, 0.001, 0.003]
+  candidate_order: hidden size ascending, then learning rate ascending; earlier wins exact ties
+  refit_epoch: rounded median of the three selected-candidate inner best epochs
+training:
+  seeds: [42, 43, 44]
+  optimizer: AdamW
+  weight_decay: 0.0001
+  batch_size: 16
+  max_epochs: 80
+  patience: 12
+  gradient_clip: 5.0
+  loss: training-fold class-balanced masked pointwise cross entropy
+  scheduler: CosineAnnealingLR with T_max 80
+  precision: GPU FP32; AMP disabled; TF32 disabled
+reporting:
+  primary: subject-equal Macro-F1, mean and sample SD across three seeds
+  secondary: subject-equal Accuracy, F1@25, F1@50, Edit, Boundary-F1, per-class F1
+  required_artifacts: configs, environment, source snapshots, all inner candidate checkpoints, best/last checkpoints, per-point probabilities, embeddings, raw figure data, independent audit
+  limitations: complete-method comparison; architecture and receptive field are not capacity matched to E0 or E2
