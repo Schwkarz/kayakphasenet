@@ -30,8 +30,12 @@ class TestInterfaces(unittest.TestCase):
         sensor = Fusion("guarded")
         gyro = np.zeros((100, 3))
         acc = np.tile([0.0, 0.0, 9.81], (100, 1))
+        events = []
         for _ in range(15):
-            self.assertEqual(sensor.feed(gyro, acc), [])
+            events.extend(sensor.feed(gyro, acc))
+        self.assertEqual([event["kind"] for event in events], ["end_warmup"])
+        self.assertTrue(np.isnan(events[0]["raw_spm"]))
+        self.assertTrue(np.isnan(events[0]["display_spm"]))
         self.assertEqual(sensor.i, 1500)
         with self.assertRaises(ValueError):
             sensor.feed(gyro, acc[:-1])
